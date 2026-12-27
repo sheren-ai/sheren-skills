@@ -61,7 +61,7 @@ ssh shawn 'sudo docker stats --no-stream'
 - 清理前先 `ssh shawn 'df -h /; sudo docker images --format "{{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.Size}}"; sudo docker ps -a --format "{{.Names}}\t{{.Image}}"`，确认哪些镜像被容器引用；`/data/sheren` 下不少文件属 root，删要 `sudo`。
 - **构建部署硬规矩（2026-12-27 用户要求）**：禁止在 shawn 服务器上编译 / 构建；能用 GitHub Actions 的一律用 GitHub Actions，通过 GitHub CLI `gh` 触发，不在本地或服务器手工编译后上传。
   - `gh` 已装在 `/usr/local/bin/gh`；本机用 `export GH_TOKEN=$(cat /root/.dsh-go/github-token)` 认证（不打印 token）。
-  - `server-monitor` 改完 push 到 `sheren-ai/backend` 的 `main` 后，用 `gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=server-monitor` 触发 GitHub Actions 构建 + 部署；`gh run watch <run-id> -R sheren-ai/backend --exit-status` 等结果。服务器只执行 `deploy/scripts/deploy-backend-artifact.sh` 解包、替换、重启。
+  - **默认不直接部署（2026-12-28 用户要求）**：`server-monitor` 改完 push 到 `sheren-ai/backend` 的 `main` 后先登记 Sheren 共享区「部署台账与发布告知」<https://sheren.0xii.com/p/rb656mla>（台账 <https://sheren.0xii.com/p/8p657007>），状态「待部署」，不要自动触发部署；用户确认后在页面「最新部署告知」写清本批内容与仍待部署清单，再用 `gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=server-monitor` 触发 GitHub Actions 构建 + 部署；`gh run watch <run-id> -R sheren-ai/backend --exit-status` 等结果，完成后回写台账状态与时间。服务器只执行 `deploy/scripts/deploy-backend-artifact.sh` 解包、替换、重启。
   - `server-monitor` 的 Go 测试 / 编译和 `web-src` 的 `npm ci && npm run build` 都在 GitHub runner 上完成，产物由 workflow 上传到服务器。
 
 ## 监控与控制台
