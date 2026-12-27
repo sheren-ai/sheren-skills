@@ -51,6 +51,13 @@ git -C <repo> merge --ff-only FETCH_HEAD
 - 冒烟：`web/scripts/smoke.sh`；E2E：`npm run test:e2e`。
 - 本机（手机 Ubuntu 环境）没有 Docker 时用 GitHub Actions，不在 shawn 服务器编译；本机只做代码/文档修改和轻量检查。
 
+## 后端管理后台前端（`/console`）
+
+- 源码在 `backend/sheren-agent/web-src`（React + Vite，`src/styles.css`）；嵌入的服务器监控 / 支付页分别在 `backend/server-monitor/web-src`、`backend/sheren-pay/web-src`。
+- 手机端样式：`styles.css` 的 `@media (max-width: 960/640/400px)` 断点；控制台 iframe 的注入样式在 `src/admin-shell.jsx`，注意不要把内嵌页的移动端内边距用 `!important` 覆盖掉。
+- 改实现要同步 `sheren/web/public/prototype/admin.css`（原型 1:1），并更新 `sheren/docs/CHANGELOGS.md`、`docs/product/super-admin.md`、`backend/README.md`。
+- 本地轻量检查：在对应 `web-src` 目录 `npm ci && npm run build`（`dist` 已忽略）；部署用 `gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=sheren-agent`（或 `sheren-pay`），再 `gh run watch <run-id> --exit-status`。
+
 ## Android 构建（在 `sheren/`）
 
 ```bash
