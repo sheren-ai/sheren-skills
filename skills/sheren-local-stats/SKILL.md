@@ -41,7 +41,7 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 - 如果引擎尚未重启而插件代码已更新，可先起一个独立进程跑新代码：`setsid nohup env LOCAL_PERF_PORT=7789 /opt/node/bin/node ~/.dsh/dsh-go/plugins/local-perf/standalone.mjs >/tmp/local-perf-7789.log 2>&1 < /dev/null &`；页面会先试 7789 再试 7788。引擎重启后 7788 会加载新代码。
 - 当前环境读不到 `/proc/net/dev`、`/sys/class/power_supply`，所以网络流量与电池电量不显示；不要用估算值填充。
 - 页面不要手改 `index.html`；App 下次打开/刷新统计时会把 `system.html` 列进「AI 统计」。
-- 统计首页的「AI 统计」分区通过 `stats/style.css` 里的 `main:has(> h2 + section.cards > a.navcard)` 规则用 flex `order` 移到最上面；不要手改 `index.html`。
+- App 重建统计时也会重写 `stats/style.css`，手改的 CSS 会被覆盖。`local-perf` 插件会监听 `stats/`，在每次 `style.css` 被重写后自动追加带标记 `/* local-perf: AI 统计置顶 */` 的覆盖块，用 `main` flex + 兄弟选择器（`section.cards:first-child` 及其后续 `h2` / `section.cards`）把「AI 统计」排到最上面；不要只改 `style.css` 或 `index.html`，要改就改插件里的 `STYLE_OVERRIDE` 并重启插件/引擎。
 
 ## 验证
 
