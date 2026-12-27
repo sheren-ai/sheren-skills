@@ -9,8 +9,8 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 
 ## 数据源
 
-- `data/记录/*.json`：手机使用 / 运动健康 / 欧路词典 / 抖音 / 小红书 / 账单记录；字段在 `rows[].cells`。
-- `data/账单/支付事件.json`：微信、支付宝付款事件。
+- `data/records/*.json`：手机使用 / 运动健康 / 欧路词典 / 抖音 / 小红书 / 账单记录；字段在 `rows[].cells`。旧中文路径 `data/记录` 已迁移，以实际存在的英文路径为准。
+- `data/payments/events.json`：微信、支付宝付款事件（旧路径 `data/账单/支付事件.json`）。
 - 所有数字必须来自这些文件，**不编造**；查不到就说没有数据，并写清数据口径与截至时间。
 
 ## 页面写法
@@ -29,12 +29,15 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 
 ## 本机实时性能页（2026-12-27）
 
-已新增 `stats/system.html`（标题「本机性能」），由 DSH 引擎里的本地插件 `local-perf` 提供实时数据：
+已新增 `stats/system.html`（标题「本机性能」），由 DSH 引擎里的本地插件 `local-perf` 提供实时数据；内存卡和存储卡分别可点进 `stats/system-memory.html`、`stats/system-storage.html`。
 
 - 插件目录：`~/.dsh/dsh-go/plugins/local-perf/`；安装：`dsh plugin --profile web add ~/.dsh/dsh-go/plugins/local-perf`（profile `web`，装上即生效）。
-- 数据接口：`http://127.0.0.1:7788/api/perf`（JSON，CORS `*`）；支持 `?callback=fn` JSONP；同时每 2 秒写一份 `stats/perf.js` 作为离线/无 CORS 兜底。
-- 页面每 2 秒轮询，依次尝试 HTTP JSON → HTTP JSONP → 本地 `perf.js`，并显示实时/本地快照/连接断开状态；含 CPU 使用率、内存、交换、存储、CPU/GPU/电池温度、运行时长、各核心频率与近 2 分钟折线。
+- 数据接口：`http://127.0.0.1:7788/api/perf`（JSON，CORS `*`）、`/api/disk`（共享存储扫描，约 60 秒缓存，`?refresh=1` 强制重扫）；支持 `?callback=fn` JSONP；同时每 2 秒写 `stats/perf.js` / `perf-v2.js`，每次扫描写 `stats/disk.js` 作为兜底。
+- 页面每 2 秒轮询，依次尝试 HTTP JSON → HTTP JSONP → 本地 `perf-v2.js` / `perf.js`，并显示实时/本地快照/连接断开状态；含 CPU 使用率、内存、交换、存储、CPU/GPU/电池温度、运行时长、各核心频率、可见进程与近 2 分钟折线。
 - 采集口径（本机 proot 环境）：CPU 使用率用 `/sys/devices/system/cpu/cpu*/cpuidle/state*/time` 的空闲时间增量估算（`/proc/stat` 在此环境只有空闲计数，不能当真实 CPU 使用率）；内存读 `/proc/meminfo`；存储用 `fs.statfsSync('/')`；温度读 `/sys/class/thermal/thermal_zone*`（过滤 `trip`/`bcl`/`ibat`/`vbat` 等非温度项）；运行时长读 `/proc/uptime`。
+- 内存明细页只列出当前可见的本机进程（DSH 引擎、手机操控中继等）的 RSS；Android 限制普通 App 读取其他 App 内存，当前环境没有 root / Shizuku / ADB 读取通道，**不要编造微信、抖音等 App 的内存数字**。
+- 存储明细页扫描 `/sdcard` 能读取的文件，按磁盘块汇总；App 名称优先取 `data/records/phone_usage_apps.json` 的 `package -> app`，再匹配常见目录（相机 / 微信 / 抖音 / 截屏等）。`/sdcard/Android/data` 当前不可读，会单独标出；设备已用减去共享存储后的剩余归为「系统 / 应用私有」，无法再按 App 细分。
+- 如果引擎尚未重启而插件代码已更新，可先起一个独立进程跑新代码：`setsid nohup env LOCAL_PERF_PORT=7789 /opt/node/bin/node ~/.dsh/dsh-go/plugins/local-perf/standalone.mjs >/tmp/local-perf-7789.log 2>&1 < /dev/null &`；页面会先试 7789 再试 7788。引擎重启后 7788 会加载新代码。
 - 当前环境读不到 `/proc/net/dev`、`/sys/class/power_supply`，所以网络流量与电池电量不显示；不要用估算值填充。
 - 页面不要手改 `index.html`；App 下次打开/刷新统计时会把 `system.html` 列进「AI 统计」。
 
@@ -43,3 +46,4 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 1. 打开 `stats/index.html`，等 App 下一次刷新（通常 1 分钟内）确认新页面出现在「AI 统计」。
 2. 检查页面数字与 `data/` 源文件一致；检查移动端宽度（360px 左右）不横向滚动。
 3. 本机性能页：`node -e "fetch('http://127.0.0.1:7788/api/perf').then(r=>r.json()).then(console.log)"` 应返回 `cpu`/`memory`/`storage`/`temps`；`stat -c '%y' stats/perf.js` 应在 2 秒内变化。
+4. 存储明细：`node -e "fetch('http://127.0.0.1:7788/api/disk').then(r=>r.json()).then(d=>console.log(d.shared.total,d.shared.apps.slice(0,5),d.privateRemainder))"`；`stats/disk.js` 应在扫描后生成。
