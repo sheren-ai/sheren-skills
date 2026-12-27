@@ -1,0 +1,85 @@
+---
+name: sheren-dev
+description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布局与拉取推送、Web/Android 构建测试、文档先行与原型 1:1、CHANGELOG、线上部署与内存上限审计。用于在 sheren/backend/releases 仓库里改代码、跑测试、部署上线或排查发布。"
+---
+
+# Sheren 仓库开发与发布
+
+维护者技能：需要舍人仓库访问权限；本机代理和服务器 SSH 信息见项目 `AGENTS.md`（`/root/workspace/sheren-ai/AGENTS.md`）。先读对应仓库的 `AGENTS.md`。
+
+## 仓库与目录
+
+四个仓平级放在项目父目录（本机 `/root/workspace/sheren-ai/`）：
+
+- `sheren/`：主仓。`web/`（Next.js 16 + Postgres）、`android/`（Kotlin/Compose，两个 flavor：`sheren` 与 `dshgo`）、`web/public/prototype/`（原型）、`docs/`。
+- `backend/`：`sheren-agent`、`sheren-pay`、`server-monitor`、`study-buddy`、`agentos`、`bifrost`、`deploy/`。
+- `releases/`：安装包发布页。
+- `sheren-skills/`：Agent Skills。
+
+`project-manage` 已废止。
+
+## 拉取与提交
+
+```bash
+export https_proxy=http://127.0.0.1:7890 http_proxy=http://127.0.0.1:7890
+git -C <repo> -c http.version=HTTP/2 fetch --depth 1 origin
+git -C <repo> merge --ff-only FETCH_HEAD
+```
+
+- 直连 GitHub 慢且会 TLS 中断；浅克隆务必走代理 + HTTP/2。
+- 仓库自带 PowerShell 脚本（需 pwsh）：`backend/deploy/scripts/pull-all.ps1`、`commit-all.ps1 -Message "..."`。本机没有 pwsh 时用上面的 git 命令逐仓处理。
+- 提交信息风格：`feat: ...`、`fix(scope): ...`、`release: ...`。
+- GitHub 凭据由本机 credential helper 管理，**不要把 token 写进文件或文档**。
+
+## Web 构建与测试（在 `sheren/web`）
+
+```bash
+./scripts/docker-dev.sh npm ci
+./scripts/docker-dev.sh npm run typecheck
+./scripts/docker-dev.sh npm test
+./scripts/docker-dev.sh npm run build
+```
+
+- `docker-dev.sh` 用带内存上限的容器（默认 2GiB / 0 swap / 2 CPU，`NODE_OPTIONS=--max-old-space-size=1536`，容器名 `sheren-dev-web`）；不要在宿主机直接跑重构建。
+- 冒烟：`web/scripts/smoke.sh`；E2E：`npm run test:e2e`。
+- 本机（手机 Ubuntu 环境）没有 Docker 时，在服务器或已有构建环境执行；本机只做代码/文档修改和轻量检查。
+
+## Android 构建（在 `sheren/`）
+
+```bash
+docker build -t sheren/android-builder docker/android
+docker run --rm --memory=3g --memory-swap=3g -v "$PWD/android:/work" -w /work sheren/android-builder ./gradlew :core:test
+docker run --rm --memory=3g --memory-swap=3g -v "$PWD/android:/work" -w /work sheren/android-builder ./gradlew :app:assembleDebug
+```
+
+- 两个 flavor 共用 `src/main` 和 `core`；通用功能默认同一批改动，不要只落一个 flavor。
+- 自托管更新走 `https://sheren.0xii.com/download/android/latest.json`，不接 GitHub Releases。
+
+## 文档与原型（必须同步）
+
+- **先文档后代码**：功能/重构先更新 `docs/product/*`、`docs/adr/*` 或设计文档，再改代码。
+- **原型优先且 1:1**：前端/后台严格按 `web/public/prototype/`（三端 `/prototype`、后台 `/prototype/admin`）；改原型同步改实现，改实现同步复刻原型（逐屏、逐组件、逐文案、逐交互、逐状态）。
+- 原型 mock 数据必须齐全，不能因缺数据导致页面进不去。
+- 改完更新 `docs/CHANGELOGS.md`；发布记录在 `docs/release/`。
+- 设计系统：Notion 风格中性令牌，边框优先，圆角 8/12，主按钮黑底白字。
+
+## 线上部署（shawn 服务器）
+
+- 先 `ssh shawn`（详见 `sheren-ops` skill）。
+- 线上布局：`/home/jack/code/{sheren-agent,agentos,bifrost,study-buddy}`；Sheren Web 生产运行目录 `/data/sheren/current`，协作服务代码 `/home/shawn/code/sheren/web`；详见 `backend/README.md`「服务端布局」。
+- systemd 单元：`sheren.service`、`sheren-collab.service`、`sheren-staging.service`、`sheren-automation.timer`、`sheren-agent.service`、`sheren-pay.service`、`sheren-monitor.service`、`study-buddy.service`、`study-buddy-api.service`、`sheren-kms.service`。
+- 部署前备份；改 systemd/compose 后 `sudo systemctl daemon-reload`，重启对应服务并看 `journalctl -u <unit> -n 50`。
+- **内存上限**：所有舍人服务/Docker 都有硬上限且禁 swap；改动后 `sudo deploy/scripts/memory-audit.sh` 必须 `MEMORY AUDIT: PASS`；apply 用 `sudo deploy/scripts/apply-memory-limits.sh`。验证看 cgroup（`memory.max`、`memory.swap.max`），不能只看 `docker inspect`。
+
+## 发布（releases）
+
+- 看 `releases/README.md`、`releases/AGENTS.md`；Web/Android 版本与发布记录同步 `sheren/docs/release/`。
+
+## 收尾清单
+
+- [ ] 对应仓库 AGENTS.md 规则（文档 / 原型 / CHANGELOG / 内存）
+- [ ] 测试或至少 typecheck / 相关单测
+- [ ] 线上验证（服务状态、日志、冒烟）
+- [ ] commit + push（凭据不落盘）
+- [ ] 更新 `sheren-skills`（新增/更新技能）
+- [ ] 写 `records/YYYY-MM-DD.md` 留痕

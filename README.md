@@ -17,6 +17,16 @@
 | [sheren-collab](skills/sheren-collab/SKILL.md) | 工作区、邀请、页面成员、公开分享链接 | 13 |
 | [sheren-automations](skills/sheren-automations/SKILL.md) | 定时器、旧账本 entries、录音 capture | 16 |
 
+## 维护者技能（需要仓库/服务器权限）
+
+| Skill | 用途 |
+|---|---|
+| [sheren-dev](skills/sheren-dev/SKILL.md) | 舍人仓库开发与发布：拉取/推送、Web/Android 构建测试、文档与原型 1:1、部署与内存上限审计 |
+| [sheren-ops](skills/sheren-ops/SKILL.md) | shawn 服务器运维：SSH、systemd/Docker 服务、监控、内存上限、Caddy、备份 |
+| [sheren-local-stats](skills/sheren-local-stats/SKILL.md) | 舍人AI 本地项目统计页：读 `data/`、写 `stats/` 页面，自动收录到「AI 统计」 |
+
+维护者技能只包含流程与路径，不含密钥/token；沉淀规则见舍人代码项目 `AGENTS.md`。
+
 ## 安装
 
 把 `skills/` 下的目录复制或软链到你的 Agent skills 目录（本机 DSH 使用 `~/.agents/skills/`）：

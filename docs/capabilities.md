@@ -53,7 +53,7 @@ Sheren 是 Notion 形状的 AI 工作台：页面、数据库、视图、评论�
 
 ## 后续候选 Skill
 
-1. **`sheren-dev`**：Sheren 仓库开发/部署工作流（Docker 容器内 typecheck/test/build、文档先行、CHANGELOG、systemd 内存上限、备份与发布）。面向维护者，需要仓库访问权限。
+1. **`sheren-dev`**（已实现，2026-12-27）：Sheren 仓库开发/部署工作流（Docker 容器内 typecheck/test/build、文档先行、CHANGELOG、systemd 内存上限、备份与发布）。面向维护者，需要仓库访问权限。配套维护者技能 **`sheren-ops`**（shawn 服务器运维）与 **`sheren-local-stats`**（舍人AI 本地统计页）。
 2. **`sheren-recipes`**：纯组合现有 67 个工具的任务配方，例如项目看板、每周复盘数据库、读书笔记库、内容日历，不需要新增后端。
 3. **`sheren-webhooks` / `sheren-audit`**：工作区 Webhook 与审计日志。需要先给 `/api/*` 或 MCP 增加 Key 鉴权入口。
 4. **`sheren-agent-ops`**：自定义 Agent、记忆、触发器管理。需要新增 MCP 工具或 Cookie 会话。
