@@ -27,7 +27,19 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 - 手机页面要能一直上滑到底：页面自己拥有滚动，外层不要抢手势。
 - 手机屏幕小，卡片用 2 列网格，避免横向溢出。
 
+## 本机实时性能页（2026-12-27）
+
+已新增 `stats/system.html`（标题「本机性能」），由 DSH 引擎里的本地插件 `local-perf` 提供实时数据：
+
+- 插件目录：`~/.dsh/dsh-go/plugins/local-perf/`；安装：`dsh plugin --profile web add ~/.dsh/dsh-go/plugins/local-perf`（profile `web`，装上即生效）。
+- 数据接口：`http://127.0.0.1:7788/api/perf`（JSON，CORS `*`）；支持 `?callback=fn` JSONP；同时每 2 秒写一份 `stats/perf.js` 作为离线/无 CORS 兜底。
+- 页面每 2 秒轮询，依次尝试 HTTP JSON → HTTP JSONP → 本地 `perf.js`，并显示实时/本地快照/连接断开状态；含 CPU 使用率、内存、交换、存储、CPU/GPU/电池温度、运行时长、各核心频率与近 2 分钟折线。
+- 采集口径（本机 proot 环境）：CPU 使用率用 `/sys/devices/system/cpu/cpu*/cpuidle/state*/time` 的空闲时间增量估算（`/proc/stat` 在此环境只有空闲计数，不能当真实 CPU 使用率）；内存读 `/proc/meminfo`；存储用 `fs.statfsSync('/')`；温度读 `/sys/class/thermal/thermal_zone*`（过滤 `trip`/`bcl`/`ibat`/`vbat` 等非温度项）；运行时长读 `/proc/uptime`。
+- 当前环境读不到 `/proc/net/dev`、`/sys/class/power_supply`，所以网络流量与电池电量不显示；不要用估算值填充。
+- 页面不要手改 `index.html`；App 下次打开/刷新统计时会把 `system.html` 列进「AI 统计」。
+
 ## 验证
 
 1. 打开 `stats/index.html`，等 App 下一次刷新（通常 1 分钟内）确认新页面出现在「AI 统计」。
 2. 检查页面数字与 `data/` 源文件一致；检查移动端宽度（360px 左右）不横向滚动。
+3. 本机性能页：`node -e "fetch('http://127.0.0.1:7788/api/perf').then(r=>r.json()).then(console.log)"` 应返回 `cpu`/`memory`/`storage`/`temps`；`stat -c '%y' stats/perf.js` 应在 2 秒内变化。
