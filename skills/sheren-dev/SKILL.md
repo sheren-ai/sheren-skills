@@ -7,6 +7,13 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 
 维护者技能：需要舍人仓库访问权限；本机代理和服务器 SSH 信息见项目 `AGENTS.md`（`/root/workspace/sheren-ai/AGENTS.md`）。先读对应仓库的 `AGENTS.md`。
 
+## 构建部署硬规矩（2026-12-27 用户要求）
+
+- **禁止在 shawn 服务器上编译 / 构建**（Go、Web、APK 都不行）。
+- 能用 GitHub Actions 的一律用 GitHub Actions 构建；通过 GitHub CLI `gh` 触发，不在本地或服务器手工编译后上传。
+- 后端 / `server-monitor`：push 后 `gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=server-monitor`，再 `gh run watch <run-id> -R sheren-ai/backend --exit-status`。`gh` 在 `/usr/local/bin/gh`，用 `GH_TOKEN` 认证。
+- APK：只走 GitHub Actions + GitHub Release，不再落 shawn 服务器。
+
 ## 仓库与目录
 
 四个仓平级放在项目父目录（本机 `/root/workspace/sheren-ai/`）：
@@ -42,7 +49,7 @@ git -C <repo> merge --ff-only FETCH_HEAD
 
 - `docker-dev.sh` 用带内存上限的容器（默认 2GiB / 0 swap / 2 CPU，`NODE_OPTIONS=--max-old-space-size=1536`，容器名 `sheren-dev-web`）；不要在宿主机直接跑重构建。
 - 冒烟：`web/scripts/smoke.sh`；E2E：`npm run test:e2e`。
-- 本机（手机 Ubuntu 环境）没有 Docker 时，在服务器或已有构建环境执行；本机只做代码/文档修改和轻量检查。
+- 本机（手机 Ubuntu 环境）没有 Docker 时用 GitHub Actions，不在 shawn 服务器编译；本机只做代码/文档修改和轻量检查。
 
 ## Android 构建（在 `sheren/`）
 

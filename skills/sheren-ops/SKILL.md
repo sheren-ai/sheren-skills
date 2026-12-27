@@ -59,7 +59,10 @@ ssh shawn 'sudo docker stats --no-stream'
 - **Docker 镜像保留**：只保留被任何容器引用（running / stopped 都算）的镜像；**不再保留最近版本**，其余未被任何容器引用的镜像都可删（一个 Image ID 多标签算一个镜像）。删除前 `server-monitor` 会重算，整批有使用中的镜像就返回 409。
 - **APK 构建产物**：服务器只保留当前版本（2026-12-27 清完：DSH Go `0.7.50-dshgo`、舍人 Android `0.7.29`，分别在 `/data/sheren/releases/` 与 `/data/sheren/current/public/download/`）。旧 `release-dshgo-*`、旧 APK / sha256 / 清单、`/home/jack` 暂存、旧 web 快照里的 APK 副本都已清；以后 APK 只发 GitHub Release，不再落服务器。
 - 清理前先 `ssh shawn 'df -h /; sudo docker images --format "{{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.Size}}"; sudo docker ps -a --format "{{.Names}}\t{{.Image}}"`，确认哪些镜像被容器引用；`/data/sheren` 下不少文件属 root，删要 `sudo`。
-- `server-monitor` 代码在 `/home/jack/code/server-monitor`；改后 `cd api && go test ./... && go vet ./... && go build -o ../bin/sheren-monitor .`，再 `sudo systemctl restart sheren-monitor`。Web 在本地 `web-src` 用 `npm ci && npm run build` 生成 `../web`，同步 `index.html` 与 `assets/*`。
+- **构建部署硬规矩（2026-12-27 用户要求）**：禁止在 shawn 服务器上编译 / 构建；能用 GitHub Actions 的一律用 GitHub Actions，通过 GitHub CLI `gh` 触发，不在本地或服务器手工编译后上传。
+  - `gh` 已装在 `/usr/local/bin/gh`；本机用 `export GH_TOKEN=$(cat /root/.dsh-go/github-token)` 认证（不打印 token）。
+  - `server-monitor` 改完 push 到 `sheren-ai/backend` 的 `main` 后，用 `gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=server-monitor` 触发 GitHub Actions 构建 + 部署；`gh run watch <run-id> -R sheren-ai/backend --exit-status` 等结果。服务器只执行 `deploy/scripts/deploy-backend-artifact.sh` 解包、替换、重启。
+  - `server-monitor` 的 Go 测试 / 编译和 `web-src` 的 `npm ci && npm run build` 都在 GitHub runner 上完成，产物由 workflow 上传到服务器。
 
 ## 监控与控制台
 
