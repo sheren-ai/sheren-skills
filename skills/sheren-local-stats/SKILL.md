@@ -18,6 +18,7 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 1. 在 `stats/` 新建自包含 HTML（如 `stats/health-chart.html`），可 `<link rel="stylesheet" href="style.css">`。
 2. 复用现有样式类：`cards`、`metric`、`card`、`navcard`、`barrow`/`barhead`/`bar`、`tablewrap`、`back`、`stamp`、`note`。
 3. **不要手改 `stats/index.html`**：App 会定时/打开时重写它，手动加的卡片会被覆盖。新建的 `stats/**/*.html` 会被自动扫描并列出到总入口「AI 统计」分区。
+   - 如果只是某个页面的子页、不想出现在「AI 统计」里，用 `.htm` 扩展名（App 的 `statsFiles` 只收 `.html`），子页之间用 `.htm` 相对链接即可。
 4. 需要外链入口时（如服务器控制台），新建一个页面自动跳转（`<meta http-equiv="refresh">` + `location.replace` + 手动链接兜底），让 App 把它列进「AI 统计」。
 
 ## 用户偏好（2026-12-27）
@@ -29,7 +30,7 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 
 ## 本机实时性能页（2026-12-27）
 
-已新增 `stats/system.html`（标题「本机性能」），由 DSH 引擎里的本地插件 `local-perf` 提供实时数据；内存卡和存储卡分别可点进 `stats/system-memory.html`、`stats/system-storage.html`。
+已新增 `stats/system.html`（标题「本机性能」），由 DSH 引擎里的本地插件 `local-perf` 提供实时数据；内存卡和存储卡分别可点进 `stats/system-memory.htm`、`stats/system-storage.htm`（子页用 `.htm`，避免被 App 列进「AI 统计」）。
 
 - 插件目录：`~/.dsh/dsh-go/plugins/local-perf/`；安装：`dsh plugin --profile web add ~/.dsh/dsh-go/plugins/local-perf`（profile `web`，装上即生效）。
 - 数据接口：`http://127.0.0.1:7788/api/perf`（JSON，CORS `*`）、`/api/disk`（共享存储扫描，约 60 秒缓存，`?refresh=1` 强制重扫）；支持 `?callback=fn` JSONP；同时每 2 秒写 `stats/perf.js` / `perf-v2.js`，每次扫描写 `stats/disk.js` 作为兜底。
@@ -40,6 +41,7 @@ description: "舍人AI（DSH Go 手机版）本地项目统计页：读取 data/
 - 如果引擎尚未重启而插件代码已更新，可先起一个独立进程跑新代码：`setsid nohup env LOCAL_PERF_PORT=7789 /opt/node/bin/node ~/.dsh/dsh-go/plugins/local-perf/standalone.mjs >/tmp/local-perf-7789.log 2>&1 < /dev/null &`；页面会先试 7789 再试 7788。引擎重启后 7788 会加载新代码。
 - 当前环境读不到 `/proc/net/dev`、`/sys/class/power_supply`，所以网络流量与电池电量不显示；不要用估算值填充。
 - 页面不要手改 `index.html`；App 下次打开/刷新统计时会把 `system.html` 列进「AI 统计」。
+- 统计首页的「AI 统计」分区通过 `stats/style.css` 里的 `main:has(> h2 + section.cards > a.navcard)` 规则用 flex `order` 移到最上面；不要手改 `index.html`。
 
 ## 验证
 
