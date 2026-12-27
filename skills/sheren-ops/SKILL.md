@@ -57,7 +57,7 @@ ssh shawn 'sudo docker stats --no-stream'
 ## 磁盘清理口径（2026-12-27 用户改）
 
 - **Docker 镜像保留**：只保留被任何容器引用（running / stopped 都算）的镜像；**不再保留最近版本**，其余未被任何容器引用的镜像都可删（一个 Image ID 多标签算一个镜像）。删除前 `server-monitor` 会重算，整批有使用中的镜像就返回 409。
-- **APK 构建产物**：服务器只保留当前版本（2026-12-27 清完：DSH Go `0.7.50-dshgo`、舍人 Android `0.7.29`，分别在 `/data/sheren/releases/` 与 `/data/sheren/current/public/download/`）。旧 `release-dshgo-*`、旧 APK / sha256 / 清单、`/home/jack` 暂存、旧 web 快照里的 APK 副本都已清；以后 APK 只发 GitHub Release，不再落服务器。
+- **APK 构建产物**：服务器不保留 APK / 更新清单；旧的「舍人 Android」（`com.sheren.app`）App 与历史发布已删除，只保留「舍人 DSH Go」（`com.sheren.app.dshgo`）。APK 只发 GitHub Release，不再落服务器。
 - 清理前先 `ssh shawn 'df -h /; sudo docker images --format "{{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.Size}}"; sudo docker ps -a --format "{{.Names}}\t{{.Image}}"`，确认哪些镜像被容器引用；`/data/sheren` 下不少文件属 root，删要 `sudo`。
 - **构建部署硬规矩（2026-12-27 用户要求）**：禁止在 shawn 服务器上编译 / 构建；能用 GitHub Actions 的一律用 GitHub Actions，通过 GitHub CLI `gh` 触发，不在本地或服务器手工编译后上传。
   - `gh` 已装在 `/usr/local/bin/gh`；本机用 `export GH_TOKEN=$(cat /root/.dsh-go/github-token)` 认证（不打印 token）。
