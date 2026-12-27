@@ -13,7 +13,7 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 
 - `sheren/`：主仓。`web/`（Next.js 16 + Postgres）、`android/`（Kotlin/Compose，两个 flavor：`sheren` 与 `dshgo`）、`web/public/prototype/`（原型）、`docs/`。
 - `backend/`：`sheren-agent`、`sheren-pay`、`server-monitor`、`study-buddy`、`agentos`、`bifrost`、`deploy/`。
-- `releases/`：安装包发布页。
+- `releases/`：安装包发布页。**按需拉取**：只有用户明确要求发版/查看发布页时才克隆，平时不要在本机保留。
 - `sheren-skills/`：Agent Skills。
 
 `project-manage` 已废止。
