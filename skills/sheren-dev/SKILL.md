@@ -10,9 +10,10 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 ## 构建部署硬规矩（2026-12-27 用户要求）
 
 - **禁止在 shawn 服务器上编译 / 构建**（Go、Web、APK 都不行）。
-- 能用 GitHub Actions 的一律用 GitHub Actions 构建；通过 GitHub CLI `gh` 触发，不在本地或服务器手工编译后上传。
+- **当前手机环境（本机）严禁构建 / 部署（2026-12-28 用户要求，硬性）**：只负责修改代码、提交并推送；不要在本机构建，不要触发 `deploy=true`，不要 SSH 到服务器部署。构建部署由用户在另一台机子操作。
+- 除用户指定的构建机外，能用 GitHub Actions 的一律用 GitHub Actions 构建；不在本地或服务器手工编译后上传。
 - **默认不直接部署（2026-12-28 用户要求，硬性）**：改完只提交推送，CI 照常跑，但不要自动 `deploy=true` 或直接跑部署脚本；每笔改动登记到 Sheren 共享区「部署台账与发布告知」<https://sheren.0xii.com/p/rb656mla>（台账 <https://sheren.0xii.com/p/8p657007>），明确区分「待部署 / 已部署 / 无需部署」。用户确认要部署时，先在页面「最新部署告知」写清本批项目与 commit、仍待部署清单、影响与回滚方式，确认后再执行，部署后回写状态与部署时间。
-- 后端 / `server-monitor`（仅在用户确认后）：`gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=server-monitor`，再 `gh run watch <run-id> -R sheren-ai/backend --exit-status`。`gh` 在 `/usr/local/bin/gh`，用 `GH_TOKEN` 认证。
+- 部署由用户在另一台机子操作；以下仅记录给部署机参考，当前手机本机不执行：后端 / `server-monitor`（仅在用户确认后）`gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=server-monitor`，再 `gh run watch <run-id> -R sheren-ai/backend --exit-status`。`gh` 在 `/usr/local/bin/gh`，用 `GH_TOKEN` 认证。
 - APK：只走 GitHub Actions + GitHub Release，不再落 shawn 服务器。
 
 ## 仓库与目录
@@ -57,7 +58,7 @@ git -C <repo> merge --ff-only FETCH_HEAD
 - 源码在 `backend/sheren-agent/web-src`（React + Vite，`src/styles.css`）；嵌入的服务器监控 / 支付页分别在 `backend/server-monitor/web-src`、`backend/sheren-pay/web-src`。
 - 手机端样式：`styles.css` 的 `@media (max-width: 960/640/400px)` 断点；控制台 iframe 的注入样式在 `src/admin-shell.jsx`，注意不要把内嵌页的移动端内边距用 `!important` 覆盖掉。
 - 改实现要同步 `sheren/web/public/prototype/admin.css`（原型 1:1），并更新 `sheren/docs/CHANGELOGS.md`、`docs/product/super-admin.md`、`backend/README.md`。
-- 本地轻量检查：在对应 `web-src` 目录 `npm ci && npm run build`（`dist` 已忽略）；部署（仅用户确认后，先写「最新部署告知」并登记台账）用 `gh workflow run backend-deploy.yml -R sheren-ai/backend --ref main -f deploy=true -f service=sheren-agent`（或 `sheren-pay`），再 `gh run watch <run-id> --exit-status`，完成后回写台账。
+- 当前手机本机只做代码 / 文档修改和轻量静态检查（如 `git diff --check`），不跑 `npm ci` / `npm run build`、不构建；构建与部署均由用户在另一台机子操作。
 
 ## Android 构建（在 `sheren/`）
 
