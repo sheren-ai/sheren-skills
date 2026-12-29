@@ -59,6 +59,14 @@ git -C <repo> merge --ff-only FETCH_HEAD
 - 冒烟：`web/scripts/smoke.sh`；E2E：`npm run test:e2e`。
 - 本机（手机 Ubuntu 环境）没有 Docker 时用 GitHub Actions，不在 shawn 服务器编译；本机只做代码/文档修改和轻量检查。
 
+## 页面编辑器（BlockNote）
+
+- 协作扩展：自定义扩展必须传给 `withCollaboration({ extensions: [...] })`，不能在展开后的顶层覆盖 `extensions`；否则页面只显示标题、正文空白。
+- 列表样式：嵌套竖线来自 BlockNote React 的 `.bn-block-group .bn-block-group .bn-block-outer::before { border-left }`，覆盖时选择器要带 `.bn-editor`；列表项上下 padding 用 `3px 8px`。
+- 块手柄菜单用 `SideMenuController` + `sideMenu={false}`；`blockTypeSelectItems` 的 Heading 与 Toggle Heading 要按 `props.isToggleable` 区分文案。
+- 选中菜单用 `FormattingToolbarController` 自定义；复用 `getFormattingToolbarItems` 按 key 取默认按钮，文件下载继续走 URL 白名单。
+- 详细踩坑与本地 Playwright 验证见 [references/editor-ui-2026-12-29.md](references/editor-ui-2026-12-29.md)。
+
 ## 后端管理后台前端（`/console`）
 
 - 源码在 `backend/sheren-agent/web-src`（React + Vite，`src/styles.css`）；嵌入的服务器监控 / 支付页分别在 `backend/server-monitor/web-src`、`backend/sheren-pay/web-src`。
