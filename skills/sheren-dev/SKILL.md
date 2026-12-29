@@ -90,6 +90,7 @@ docker run --rm --memory=3g --memory-swap=3g -v "$PWD/android:/work" -w /work sh
 ## 发布（releases）
 
 - 看 `releases/README.md`、`releases/AGENTS.md`；Web/Android 版本与发布记录同步 `sheren/docs/release/`。
+- iOS 安装包（`sheren-dshgo-<version>.ipa`）在 Windows 上的侧载见 `skills/sheren-ios/SKILL.md`：用 iloader 2.4.8，不要用 AltServer 1.8.7（`-20970`）。
 
 ## 收尾清单
 

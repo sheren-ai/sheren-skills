@@ -24,6 +24,7 @@
 | [sheren-dev](skills/sheren-dev/SKILL.md) | 舍人仓库开发与发布：拉取/推送、Web/Android 构建测试、文档与原型 1:1、部署与内存上限审计 |
 | [sheren-ops](skills/sheren-ops/SKILL.md) | shawn 服务器运维：SSH、systemd/Docker 服务、监控、内存上限、Caddy、备份 |
 | [sheren-local-stats](skills/sheren-local-stats/SKILL.md) | 舍人AI 本地项目统计页：读 `data/`、写 `stats/` 页面，自动收录到「AI 统计」 |
+| [sheren-ios](skills/sheren-ios/SKILL.md) | Windows 上用 iloader 给 iPhone 装舍人 iOS IPA：`-20970` / `-20209`、iTunes / Apple Mobile Device 依赖、信任证书与开发者模式 |
 
 维护者技能只包含流程与路径，不含密钥/token；沉淀规则见舍人代码项目 `AGENTS.md`。
 
@@ -68,3 +69,4 @@ mcp_key: shm_...
 
 - 本仓库只包含 Agent Skills 与说明文档，不包含 Sheren 源码。
 - 工具清单来源：Sheren 仓库 `web/lib/mcp.ts`；产品能力来源：`docs/product/`、`AGENTS.md`。更新 MCP 工具时同步更新 `skills/*/references/` 和 [docs/capabilities.md](docs/capabilities.md)。
+- **舍人经验统一回写本仓库（2026-12-29 用户要求）**：凡是关于舍人的经验、踩坑、操作流程，都写进对应 skill 的 `SKILL.md` / `references/`，不要只留在个人 notes 或对话；先补已有 skill，成体系时新建 skill 并在上表登记。
