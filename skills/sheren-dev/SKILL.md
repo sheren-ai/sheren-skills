@@ -27,6 +27,12 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 
 `project-manage` 已废止。
 
+## App 功能开关（dshgo，Android / iOS 两套）
+
+- DSH Go 的 iOS / Android 共用 `dshgo/app/lib` 的 Flutter UI / 状态层，平台原生壳分别在 `app/ios`（Swift）与 `app/android`（Kotlin）；不是两套界面代码。
+- 后台「App 功能」是 v3：`features[].online` 与用户 `permissions[].overrides` 都按 `android` / `ios` 两套嵌套；分类、功能名称与介绍两平台共用。`GET /api/app/features?platform=android|ios`（也认 `X-App-Platform`；缺省 android 兼容旧版）。
+- 手机端 `dshgo/app/lib/state/app_features_state.dart` 按 `operatingSystemProvider` 选平台请求，缓存 key 带平台 + 会话哈希。改这块要同步 backend `sheren-agent/app_features.go`、admin `web-src/src/app-features-view.jsx`、原型 `web/public/prototype/admin*.{js,css}`。
+
 ## 拉取与提交
 
 ```bash
