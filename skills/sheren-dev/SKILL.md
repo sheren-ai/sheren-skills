@@ -92,6 +92,7 @@ docker run --rm --memory=3g --memory-swap=3g -v "$PWD/android:/work" -w /work sh
 - 原型 mock 数据必须齐全，不能因缺数据导致页面进不去。
 - 改完更新 `docs/CHANGELOGS.md`；发布记录在 `docs/release/`。
 - 设计系统：Notion 风格中性令牌，边框优先，圆角 8/12，主按钮黑底白字。
+- **设计稿页**：`/design` 是 Sheren 专门的设计稿总览；`/design/products?v=a|b|c` 是首页，`&p=web|buddy|android|ios|miniapp` 是该产品的一屏介绍（A 星幕 / B 晨雾 / C 分屏，1440×1000 实测 body = 1000px）。后台 系统 → 设计稿 `/console/?view=design` 同源 iframe；后台原型 `#/design/overview|a|b|c`。改完跑 `node docs/design/ui-prototype/screenshot-products-design.mjs`。
 
 ## 线上部署（shawn 服务器）
 
