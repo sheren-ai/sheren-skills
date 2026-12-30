@@ -92,9 +92,9 @@ docker run --rm --memory=3g --memory-swap=3g -v "$PWD/android:/work" -w /work sh
 - 原型 mock 数据必须齐全，不能因缺数据导致页面进不去。
 - 改完更新 `docs/CHANGELOGS.md`；发布记录在 `docs/release/`。
 - 设计系统：Notion 风格中性令牌，边框优先，圆角 8/12，主按钮黑底白字。
-- **设计稿页**：`/design` 是 Sheren 专门的设计稿总览；`/design/products?v=a|b|c|d` 是首页，`&p=web|buddy|android|ios|miniapp` 是该产品的一屏介绍（A 星幕 / B 晨雾 / C 分屏 / D 立体 3D，1440×1000 实测 body = 1000px）。后台 系统 → 设计稿 `/console/?view=design` 同源 iframe；后台原型 `#/design/overview|a|b|c|d`。改完跑 `node docs/design/ui-prototype/screenshot-products-design.mjs`。
+- **设计稿**：`/design` 是设计稿目录（一稿一页，只放链接，不内嵌；无 iframe / 无版本 tab / 无 postMessage）；`/design/products?v=a|b|c|d` 是独立首页，`&p=web|buddy|android|ios|miniapp` 是该产品的一屏介绍（A 星幕 / B 晨雾 / C 分屏 / D 立体 3D，1440×1000 实测 body = 1000px）。后台 系统 → 设计稿 `/console/?view=design` 与后台原型 `#/design/overview|a|b|c|d` 都是链接卡片（新窗口打开独立页，不再 iframe 内嵌）。改完跑 `node docs/design/ui-prototype/screenshot-products-design.mjs`。
 - **D 版 3D**：`?v=d` 是 3D 轨道（5 张卡 Y 轴 72° 圆环，自动旋转 / 拖动 / 暂停 / Canvas 星场）+ 产品屏 3D 倾斜预览；四版 `?v=a|b|c|d`，后台 tabs 总览 / A / B / C / D。
-- **推箱子小游戏**：`/design/game` 是详细页（99 关 / 关卡网格），`/design/game/minimal` 是浅色极简操作页（只留棋盘 + 最少控制，共用 localStorage `sheren.design.sokoban.v1`）；`/design` 的 `02 · MINI GAME` 区块有可玩 iframe。改完跑 `screenshot-sokoban.mjs` 和 `screenshot-sokoban-minimal.mjs`。
+- **推箱子小游戏**：`/design/game` 是详细页（99 关 / 关卡网格），`/design/game/minimal` 是浅色极简操作页（默认小棋盘 `min(88vw,320px)`，顶栏「放大」切换 `body.is-large`，共用 localStorage `sheren.design.sokoban.v1`）；两者独立整页，不在 `/design` 里嵌 iframe。改完跑 `screenshot-sokoban.mjs` 和 `screenshot-sokoban-minimal.mjs`。
 - TXZ 本机 `vite build` 报 `[vite:esbuild-transpile] remove C:\Users\...\Temp\esbuild-... Access is denied`：把 `TEMP/TMP/TMPDIR` 指到仓库内目录再跑（watcher `_npm_env()` 已改为 `state/worktrees/npm-temp`，backend `45fb23a`）。
 
 ## 线上部署（shawn 服务器）
