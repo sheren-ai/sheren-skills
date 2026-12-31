@@ -58,6 +58,7 @@ git -C <repo> merge --ff-only FETCH_HEAD
 - `docker-dev.sh` 用带内存上限的容器（默认 2GiB / 0 swap / 2 CPU，`NODE_OPTIONS=--max-old-space-size=1536`，容器名 `sheren-dev-web`）；不要在宿主机直接跑重构建。
 - 冒烟：`web/scripts/smoke.sh`；E2E：`npm run test:e2e`。
 - 本机（手机 Ubuntu 环境）没有 Docker 时用 GitHub Actions，不在 shawn 服务器编译；本机只做代码/文档修改和轻量检查。
+- 注册：`POST /api/auth/register` 自 2026-12-31 起开放邮箱注册，不再要求 `SHEREN_SIGNUP_CODE` 邀请码（旧客户端 `invite` 字段忽略）；注册页没有邀请码输入框；`web/tests/open-registration.test.ts` 守住这个行为。
 
 ## 页面编辑器（BlockNote）
 
