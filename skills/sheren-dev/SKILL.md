@@ -5,7 +5,7 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 
 # Sheren 仓库开发与发布
 
-> **2027-01-01 设计稿新规**：远端设计稿（`/design`、`/prototype`）与后台「设计稿」模块已全部下线，设计稿只在本地 `docs/design/index.html`（从 `data/hub/总入口.html`「舍人 · 设计稿总目录」进）。不要再新增线上设计稿路由、后台设计稿模块或云端设计稿页面。另有「舍人 · 当前设计」`docs/design/current/index.html` 专看当前状态：**按四个端——外部 Web / iOS / 安卓 / 后台——每端一个入口**，同端设计融合成完整可点的端侧体验（官网并入外部，Bifrost 与服务器监控并入后台）；不放待确认、状态筛选、最新变化、维护说明或历史目录链接（这些由设计稿总目录负责）。维护改 `current-data.js` / `ends/*`，改完跑 `node docs/design/current/verify.mjs`（四端全流程）。详见 [references/design-drafts-local.md](references/design-drafts-local.md)。
+> **2027-01-01 设计稿新规**：远端设计稿（`/design`、`/prototype`）与后台「设计稿」模块已全部下线，设计稿只在本地 `docs/design/index.html`（从 `data/hub/总入口.html`「舍人 · 设计稿总目录」进）。不要再新增线上设计稿路由、后台设计稿模块或云端设计稿页面。另有「舍人 · 当前设计」`docs/design/current/index.html` 专看当前状态：**按五个端——外部 Web / iOS / 安卓 / 小程序 / 后台——每端一个入口，入口是一排小卡（桌面 5 列一行，窄屏一行横滑，不滚长页）**，同端设计融合成完整可点的端侧体验（官网并入外部，Bifrost 与服务器监控并入后台）。小程序 `ends/miniprogram.html` 按 `study-buddy/miniapp` 实际页面 1:1 还原（列表 / 详情 / 编辑 / 登录 / 账号），右侧模拟数据面板可填假数据 / 跳过登录；窄屏底部抽屉。不放待确认、状态筛选、最新变化、维护说明或历史目录链接（这些由设计稿总目录负责）。维护改 `current-data.js` / `ends/*`，改完跑 `node docs/design/current/verify.mjs`（五端全流程）。详见 [references/design-drafts-local.md](references/design-drafts-local.md)。
 
 维护者技能：需要舍人仓库访问权限；本机代理和服务器 SSH 信息见项目 `AGENTS.md`（`/root/workspace/sheren-ai/AGENTS.md`）。先读对应仓库的 `AGENTS.md`。
 
