@@ -25,6 +25,7 @@
 | [sheren-ops](skills/sheren-ops/SKILL.md) | shawn 服务器运维：SSH、systemd/Docker 服务、监控、内存上限、Caddy、备份 |
 | [sheren-local-stats](skills/sheren-local-stats/SKILL.md) | 舍人AI 本地项目统计页：读 `data/`、写 `stats/` 页面，自动收录到「AI 统计」 |
 | [sheren-ios](skills/sheren-ios/SKILL.md) | Windows 上用 iloader 给 iPhone 装舍人 iOS IPA：`-20970` / `-20209`、iTunes / Apple Mobile Device 依赖、信任证书与开发者模式 |
+| [sheren-darktest](skills/sheren-darktest/SKILL.md) | 发布前暗测门禁：Jack 服务器上的只读安全服务、每次发布前必过、APK 签名/清单校验、当前覆盖与缺口 |
 
 维护者技能只包含流程与路径，不含密钥/token；沉淀规则见舍人代码项目 `AGENTS.md`。
 
