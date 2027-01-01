@@ -1,9 +1,11 @@
 ---
 name: sheren-dev
-description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布局与拉取推送、Web/Android 构建测试、文档先行与原型 1:1、CHANGELOG、线上部署与内存上限审计。用于在 sheren/backend/releases 仓库里改代码、跑测试、部署上线或排查发布。"
+description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布局与拉取推送、Web/Android 构建测试、文档先行、本地设计稿、CHANGELOG、线上部署与内存上限审计。用于在 sheren/backend/releases 仓库里改代码、跑测试、部署上线或排查发布。"
 ---
 
 # Sheren 仓库开发与发布
+
+> **2027-01-01 设计稿新规**：远端设计稿（`/design`、`/prototype`）与后台「设计稿」模块已全部下线，设计稿只在本地 `docs/design/index.html`（从 `data/hub/总入口.html`「舍人 · 设计稿总目录」进）。不要再新增线上设计稿路由、后台设计稿模块或云端设计稿页面。详见 [references/design-drafts-local.md](references/design-drafts-local.md)。
 
 维护者技能：需要舍人仓库访问权限；本机代理和服务器 SSH 信息见项目 `AGENTS.md`（`/root/workspace/sheren-ai/AGENTS.md`）。先读对应仓库的 `AGENTS.md`。
 
@@ -27,11 +29,13 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 
 `project-manage` 已废止。
 
-## App 功能开关（dshgo，Android / iOS 两套）
+## App 功能开关（dshgo，Android / iOS 两套 + 角色）
 
 - DSH Go 的 iOS / Android 共用 `dshgo/app/lib` 的 Flutter UI / 状态层，平台原生壳分别在 `app/ios`（Swift）与 `app/android`（Kotlin）；不是两套界面代码。
-- 后台「App 功能」是 v3：`features[].online` 与用户 `permissions[].overrides` 都按 `android` / `ios` 两套嵌套；分类、功能名称与介绍两平台共用。`GET /api/app/features?platform=android|ios`（也认 `X-App-Platform`；缺省 android 兼容旧版）。
-- 手机端 `dshgo/app/lib/state/app_features_state.dart` 按 `operatingSystemProvider` 选平台请求，缓存 key 带平台 + 会话哈希。改这块要同步 backend `sheren-agent/app_features.go`、admin `web-src/src/app-features-view.jsx`、原型 `web/public/prototype/admin*.{js,css}`。
+- 后台「App 功能」是 v4（2027-01-01 起）：**角色 → 功能显影**，用户绑角色。`features[].online` = 默认角色「全部」（id `default`，未绑定 / 未登录用户用）；`roles[]` 每个角色带一套 `permissions:{android:{功能id:bool}, ios:{功能id:bool}}`；`assignments[]` = `{userId,email,roleId}`（一个用户一个角色）。分类、功能名称与介绍两平台共用。
+- 接口：`GET /api/app/features?platform=android|ios`（也认 `X-App-Platform`；缺省 android 兼容旧版；返回最终显影 + roleId / roleName）；`GET|PUT /api/app/features/admin`（保存时保留 roles / assignments）；`PUT /api/app/features/roles`（`id=default` 写默认角色）、`DELETE /api/app/features/roles?id=`（被用户绑定 → 409）、`PUT /api/app/features/assignments`（`roleId` 空或 `default` = 恢复默认角色）。旧的 `permissions` 按用户 overrides 在 v3→v4 加载时迁移成「原用户授权」角色 + 绑定，可见性不变。
+- 手机端 `dshgo/app/lib/state/app_features_state.dart` 按 `operatingSystemProvider` 选平台请求，缓存 key 带平台 + 会话哈希。改这块要同步 backend `sheren-agent/app_features.go`、admin `web-src/src/app-features-view.jsx`。本地原型 `docs/design/ui-prototype/prototypes/admin*.{js,css}` 只作本地参考（线上 `/prototype` 已下线，不再 1:1 强制）。
+- 后台三个标签页：功能与分类 / 角色 / 用户角色。文档 `sheren/docs/product/app-features.md`。
 
 ## DSH Go 安卓：模型渠道 / 端侧模型 / HTML 预览
 
@@ -93,18 +97,17 @@ docker run --rm --memory=3g --memory-swap=3g -v "$PWD/android:/work" -w /work sh
 - 两个 flavor 共用 `src/main` 和 `core`；通用功能默认同一批改动，不要只落一个 flavor。
 - 自托管更新走 `https://sheren.0xii.com/download/android/latest.json`，不接 GitHub Releases。
 
-## 文档与原型（必须同步）
+## 文档与原型（2027-01-01 起：设计稿只留本地，不再 1:1）
 
 - **先文档后代码**：功能/重构先更新 `docs/product/*`、`docs/adr/*` 或设计文档，再改代码。
-- **原型优先且 1:1**：前端/后台严格按 `web/public/prototype/`（三端 `/prototype`、后台 `/prototype/admin`）；改原型同步改实现，改实现同步复刻原型（逐屏、逐组件、逐文案、逐交互、逐状态）。
-- 原型 mock 数据必须齐全，不能因缺数据导致页面进不去。
+- **设计稿只留本地（2027-01-01 新规，覆盖原型 1:1 规则）**：线上 `/design`、`/prototype` 与后台「设计稿」模块已下线，`web/app/design`、`web/app/prototype` 已删；`web/public/prototype/` 只保留生产 `/products` 所需资产（products-blocks* / sokoban-levels.js / xiaosheren-idle.png）。设计稿全部在本地 `docs/design/index.html` → `data/hub/总入口.html`「舍人 · 设计稿总目录」；原型与开发 1:1 强制要求不再适用。
+- 原 `/prototype`、`/design` 的设计稿已搬到 `docs/design/ui-prototype/prototypes/`（file:// 打开；内部链接为相对路径），云端旧快照在 `docs/design/ui-prototype/cloud-archive/`。
 - 改完更新 `docs/CHANGELOGS.md`；发布记录在 `docs/release/`。
 - 设计系统：Notion 风格中性令牌，边框优先，圆角 8/12，主按钮黑底白字。
-- **设计稿**：`/design` 是设计稿目录（一稿一页，只放链接，不内嵌；无 iframe / 无版本 tab / 无 postMessage）；`/design/products?v=a|b|c|d` 是独立首页，`&p=web|buddy|android|ios|miniapp` 是该产品的一屏介绍（A 星幕 / B 晨雾 / C 分屏 / D 立体 3D，1440×1000 实测 body = 1000px）。后台 系统 → 设计稿 `/console/?view=design` 与后台原型 `#/design/overview|a|b|c|d` 都是链接卡片（新窗口打开独立页，不再 iframe 内嵌）。改完跑 `node docs/design/ui-prototype/screenshot-products-design.mjs`。
 - **生产 `/products` = 08 积木 BLOCKS + 3D 便签产品文档**（2027-01-01，web-v2027.01.01-1 / sheren f718a4d）：hero 下一行 5 张等大 `.v8-note` 3D 便签（无文字描述，文档区 217px；≤980 横滑），`?p=` 是 `.dn-*` 3D 便签文档（`dn-nav` 侧栏 / `dn-article`）；原文档式导航文案版（web-v2026.12.31-8 / sheren ddbefea）已被替换：`products-blocks.{html,css,js}` + `products-blocks-data.js` + `products-blocks-contact.html`；首页左侧小舍人推箱子（三档难度，3D 棋盘，移动端方向键，过关自动下一关）+ 右侧五块散落 3D 积木；**网页版积木直接 → `/home`**，其余四个 → `/products?p=…` 文档式详情页（左侧 sticky 文档导航 + 右侧文章）；hero 下 `.v8-docs` 产品文档导航（先介绍网页版）+ 页头「产品文档 ↓」→ `#docs`；footer 下滑才展示、无微信号，联系方式只在 `/products/contact`。路由 `web/app/products/route.ts` → products-blocks.html + `web/app/products/contact/route.ts`。改完跑 `screenshot-products-blocks.mjs` + `screenshot-suite.mjs`。
 - **E · 棱镜 3D 已回滚（先不上线）**：2026-12-31 早上做过 E 版（白底留白 + 五面 3D 棱镜；数据 v0.4.0 只有 web live，其余 beta + contactWechat=jacktianxz007 + betaRemark），10:11 用户说「先不要上线，先设计 10 版，本地展示设计稿就好」→ `git revert e9a639e` + `git revert 09312bb`（web-v2026.12.31-4 / backend-v2026.12.31-2），线上回到 D 版 + 旧数据（4 已上线 / 1 内测）。**别再按 E 版部署**。
-- **本地 10 版设计稿**：`docs/design/ui-prototype/products-10/`（index.html + lab.css + lab.js，纯静态 0 外部依赖）——第 3 轮（1 / 4 / 5 / 8 / 9 保留，其余 5 版重做）：01 浮岛 / 02 折扇 / 03 气泡 / 04 多米诺 / 05 叠影 / 06 风车 / 07 翻牌 / 08 积木 / 09 挂签 / 10 涟漪；`python -m http.server 8791 --bind 127.0.0.1 --directory docs/design/ui-prototype/products-10` 看。**08 积木已落成生产 `/products`**；其余 9 版仅本地。**产品文档 · 3D 便签本地设计稿 v2**：`products-10/products-docs.html`（整页搬生产 /products 积木稿 + hero 下一行 5 张等大 3D 便签文档区 docsBand + `#/<id>` 3D 便签详情，数据 products-blocks-data.js；总目录 gallery 与个人 `data/hub/总入口.html` 舍人组「🎨 舍人 · 产品设计稿」有入口，file:// 直接打开，不再起 8791 服务），未上线。旧 `docs-notes.html` 是历史稿。
-- **推箱子小游戏**：`/design/game` 是详细页（99 关 / 关卡网格），`/design/game/minimal` 是浅色极简操作页（默认小棋盘 `min(88vw,320px)`，顶栏「放大」切换 `body.is-large`，共用 localStorage `sheren.design.sokoban.v1`）；两者独立整页，不在 `/design` 里嵌 iframe。改完跑 `screenshot-sokoban.mjs` 和 `screenshot-sokoban-minimal.mjs`。
+- **本地 10 版设计稿**：`docs/design/ui-prototype/products-10/`（index.html + lab.css + lab.js，纯静态 0 外部依赖）——第 3 轮（1 / 4 / 5 / 8 / 9 保留，其余 5 版重做）：01 浮岛 / 02 折扇 / 03 气泡 / 04 多米诺 / 05 叠影 / 06 风车 / 07 翻牌 / 08 积木 / 09 挂签 / 10 涟漪；`python -m http.server 8791 --bind 127.0.0.1 --directory docs/design/ui-prototype/products-10` 看。**08 积木已落成生产 `/products`**；其余 9 版仅本地。**产品文档 · 3D 便签本地设计稿 v2**：`products-10/products-docs.html`（整页搬生产 /products 积木稿 + hero 下一行 5 张等大 3D 便签文档区 docsBand + `#/<id>` 3D 便签详情，数据 products-blocks-data.js；总目录 gallery 与个人 `data/hub/总入口.html` 舍人组「舍人 · 设计稿总目录」有入口，file:// 直接打开，不再起 8791 服务），未上线。旧 `docs-notes.html` 是历史稿。
+- **推箱子小游戏**：本地详细页 `docs/design/ui-prototype/prototypes/sokoban.html`、极简页 `sokoban-minimal.html`（99 关；默认小棋盘，顶栏「放大」切换 `body.is-large`，共用 localStorage `sheren.design.sokoban.v1`）。生产 `/products` 里的推箱子仍由生产 `products-blocks.*` 负责。
 - TXZ 本机 `vite build` 报 `[vite:esbuild-transpile] remove C:\Users\...\Temp\esbuild-... Access is denied`：把 `TEMP/TMP/TMPDIR` 指到仓库内目录再跑（watcher `_npm_env()` 已改为 `state/worktrees/npm-temp`，backend `45fb23a`）。
 
 ## 线上部署（shawn 服务器）
