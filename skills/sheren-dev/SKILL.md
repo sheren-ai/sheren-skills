@@ -33,6 +33,13 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 - 后台「App 功能」是 v3：`features[].online` 与用户 `permissions[].overrides` 都按 `android` / `ios` 两套嵌套；分类、功能名称与介绍两平台共用。`GET /api/app/features?platform=android|ios`（也认 `X-App-Platform`；缺省 android 兼容旧版）。
 - 手机端 `dshgo/app/lib/state/app_features_state.dart` 按 `operatingSystemProvider` 选平台请求，缓存 key 带平台 + 会话哈希。改这块要同步 backend `sheren-agent/app_features.go`、admin `web-src/src/app-features-view.jsx`、原型 `web/public/prototype/admin*.{js,css}`。
 
+## DSH Go 安卓：模型渠道 / 端侧模型 / HTML 预览
+
+- 模型页支持自定义 OpenAI 兼容渠道（允许 `http://127.0.0.1:<port>/v1`）；舍人AI 渠道当前模型 `deepseek-v4.1-flash`，按量 ¥1 = 100 万 tokens（输入 + 输出）。
+- APK 自带的 llama.cpp 是 Qwen2.5-1.5B / ctx 4096，只服务超脑总结，用完即停，不是 Agent 主模型。
+- 项目 `.html` 可在 App 内预览并随文件变化自动重载；回复里的 `html` / `dsh-app` 代码块也可预览。
+- 细节与出处见 [references/dshgo-cheap-model-html.md](references/dshgo-cheap-model-html.md)。
+
 ## 拉取与提交
 
 ```bash
