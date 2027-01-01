@@ -45,6 +45,18 @@ description: 舍人发布前暗测门禁（Jack 服务器 123.57.173.99）。用
 - `app`：dshgo-latest 清单字段、GitHub HTTPS、sha256、sizeBytes 与 HEAD 一致。
 - 2027-01-01 实测：14 PASS、0 FAIL、1 SKIP。**次数不是覆盖**：
   `coverage.authed_canary` 是 SKIP。
+- **开源深度扫描**：ProjectDiscovery Nuclei v3.11.1 + templates v10.5.5（14,933 模板已装）。
+  `nuclei_scan.py` 跑 `http/misconfiguration`、`http/exposures` 的 critical/high 模板
+  （模板 v10.5.5 下 509 个），排除 intrusive/dos/fuzz/bruteforce/default-logins/headless 等；
+  限速 3 请求/秒、并发 3、`-max-time 10m`；只保存精简元数据，不存 curl/原始 HTTP/提取物。
+  其余 14k 模板已安装未启用，将来可加「全量扫描」。
+  报告 `state/deep/*.json` + `state/deep-latest.json`。
+- **后台入口**：`/console/?view=security`「基础设施 → 安全检测」（`security-view.jsx`）：
+  状态卡 + 一键快检 + Nuclei 深扫（异步 job）+ 检查明细 + findings + 记录。
+  `sheren-agent` 的 `/api/security/darktest/{status,quick,deep,job}` 管理员接口经专用 root SSH key
+  `/home/jack/.ssh/sheren_darktest` 调 Jack `ssh_gateway.py`（forced command；只允许 status/runs/run/deep）。
+- **外部展示**：`https://sheren.0xii.com/security`（公开只显示状态/计数/引擎，不暴露证据和 findings）；
+  Next.js 服务端读 `sheren-agent /api/security/public`（缓存 `status-cache.json`）。
 
 ## 覆盖缺口（别误报成「全测了」）
 
