@@ -22,3 +22,10 @@
 - `app/lib/ui/chat/artifact_preview.dart`：`.html` / `.htm` → `PreviewMode.web`（WebView），页面从文件所在目录加载；打开预览后监听工作区文件变化，自动重载。
 - 聊天回复里的 ```` ```html ```` 代码块 / ```` ```dsh-app ```` mini app 也会渲染为可交互 WebView（`html_block.dart` / `dsh_ui_app_view.dart`）。
 - 长期账本应落项目文件（例如 `ledger.html`，自包含数据、不依赖外网 / CDN），不要只留聊天代码块；规则可写进项目 `AGENTS.md`，新对话照样能读旧数据。
+
+## 给低模型加确定性工具（MCP / 项目 skill）
+
+- **项目技能**：`<项目>/.dsh/skills/<name>/SKILL.md`（按会话目录读；upstream 测试 fixture 用 `work/.dsh/skills/project-direct/SKILL.md`）。App 的「技能」页列 `skills/list`，输入 `/name` 调用；项目 `AGENTS.md` 里写一句强制先读 skill。
+- **本地 MCP**：插件 › 已安装 › 「连接器与 MCP」页可添加 Host MCP（`mcp_manager.servers`）。表单支持「远程地址」与「本地命令」stdio，字段 `command` / `args` / `env` / `cwd`；提示「命令以你的权限在主机上运行，不在沙箱里」。两种入口：「添加 MCP 服务器」（custom MCP 可管理时）和「添加到主机设置」都带本地命令表单。
+- **runtime 环境**：rootfs 自带 `/usr/local/bin/node`（Node 24 symlink）与 `/usr/local/bin/python3`；可写零依赖单文件 Node MCP（stdio JSON-RPC）。
+- **低模型防错做法**（2027-01-01 设计，未实现未真机）：模型只抽取字段 → `draft_add` 校验并返回待确认清单 → 用户确认后 `confirm`（幂等、原子追加）→ 代码按整数分计算汇总并生成 HTML；模型不得手改 JSONL / HTML、不得心算。金额用字符串转整数分，日期缺省由工具按本地时区取今天，重复记录告警；工具报错原样处理。
