@@ -5,7 +5,7 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 
 # Sheren 仓库开发与发布
 
-> **2027-01-01 设计稿新规**：远端设计稿（`/design`、`/prototype`）与后台「设计稿」模块已全部下线，设计稿只在本地 `docs/design/index.html`（从 `data/hub/总入口.html`「舍人 · 设计稿总目录」进）。不要再新增线上设计稿路由、后台设计稿模块或云端设计稿页面。详见 [references/design-drafts-local.md](references/design-drafts-local.md)。
+> **2027-01-01 设计稿新规**：远端设计稿（`/design`、`/prototype`）与后台「设计稿」模块已全部下线，设计稿只在本地 `docs/design/index.html`（从 `data/hub/总入口.html`「舍人 · 设计稿总目录」进）。不要再新增线上设计稿路由、后台设计稿模块或云端设计稿页面。另有「舍人 · 当前设计」`docs/design/current/index.html` 专看当前最新状态（每条设计线只留一稿，点卡即模拟）；维护只改 `current-data.js`，旧稿只留在设计稿总目录，改完跑 `node docs/design/current/verify.mjs`。详见 [references/design-drafts-local.md](references/design-drafts-local.md)。
 
 维护者技能：需要舍人仓库访问权限；本机代理和服务器 SSH 信息见项目 `AGENTS.md`（`/root/workspace/sheren-ai/AGENTS.md`）。先读对应仓库的 `AGENTS.md`。
 
