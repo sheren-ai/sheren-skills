@@ -36,6 +36,7 @@ description: "舍人（Sheren）代码仓库开发与发布工作流：仓库布
 - 接口：`GET /api/app/features?platform=android|ios`（也认 `X-App-Platform`；缺省 android 兼容旧版；返回最终显影 + roleId / roleName）；`GET|PUT /api/app/features/admin`（保存时保留 roles / assignments）；`PUT /api/app/features/roles`（`id=default` 写默认角色）、`DELETE /api/app/features/roles?id=`（被用户绑定 → 409）、`PUT /api/app/features/assignments`（`roleId` 空或 `default` = 恢复默认角色）。旧的 `permissions` 按用户 overrides 在 v3→v4 加载时迁移成「原用户授权」角色 + 绑定，可见性不变。
 - 手机端 `dshgo/app/lib/state/app_features_state.dart` 按 `operatingSystemProvider` 选平台请求，缓存 key 带平台 + 会话哈希。改这块要同步 backend `sheren-agent/app_features.go`、admin `web-src/src/app-features-view.jsx`。本地原型 `docs/design/ui-prototype/prototypes/admin*.{js,css}` 只作本地参考（线上 `/prototype` 已下线，不再 1:1 强制）。
 - 后台三个标签页：功能与分类 / 角色 / 用户角色。文档 `sheren/docs/product/app-features.md`。
+- **2027-01-01 09:56 用户反馈（待重做）**：v4 的「功能显隐 → 角色 → 用户」还不是他要的；要按后台管理菜单思路：**菜单一级一级区分（Android / iOS 各一棵树）→ 角色挂菜单 → 用户挂角色**；角色示例超管 / 普通用户 / 企业管理人员 / 企业业务人员。先出本地设计稿 `sheren/docs/design/app-menu-roles/index.html`（设计稿 01：菜单配置 / 角色权限 / 用户角色三屏，入口 `docs/design/index.html`「App 功能权限」），确认后再改实装。
 
 ## DSH Go 安卓：模型渠道 / 端侧模型 / HTML 预览
 
